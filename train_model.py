@@ -4,6 +4,7 @@ import dataclasses
 from pydantic.dataclasses import dataclass
 from pydantic import ConfigDict
 from typing import NamedTuple
+from pathlib import Path
 
 class Kernel(NamedTuple):
     x: int
@@ -38,6 +39,10 @@ class Config:
 def train_model(config_json_path):
 
     hyperparameters = gen_config(config_json_path)
+
+    print("Success")
+
+
 
     return hyperparameters
 
