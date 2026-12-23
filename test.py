@@ -19,6 +19,13 @@ from learning.learning import update_weights
 
 from model.model import Net
 
+# Plan to modularize everything?
+# Move the CLI parser to its own file
+# Make a train.py file that's just the orchestrator
+# You can move each respective function to its own file into each respective folder
+# Like load dataset should go in preprocessing
+#
+
 def parse_cli_arguments():
 
     parser = argparse.ArgumentParser()
@@ -64,14 +71,20 @@ def orchestrator(args):
             directory = create_training_directory(config_json, run_name)
             train_model(directory)
 
-
-
             return config_path, run_name
+
+            # It should read the config within the directory
+            # And resume the run, in order to resume the run it needs...
+            # The curr epoch (from state.json), the number of epochs to train for (state.json, target epochs, we don't want to use config.json because that might be outdated due to extend)
+            # Well what does train need, it needs a block to read the curr epoch and the target epoch
+
         case {'start': None, 'resume': run_dir, 'extend': None, 'eval': None, 'name': None, 'epochs': None, 'epoch': None}:
             # Resume a training run given the directory of the run
+            train_model(run_dir)
             return run_dir
         case {'start': None, 'resume': None, 'extend': run_dir, 'eval': None, 'name': None, 'epochs': epochs, 'epoch': None}:
-            # Extend a training run given the directory of the run
+            extend_state(run_dir, epochs)
+            train_model(run_dir)
             return run_dir, epochs
         case {'start': None, 'resume': None, 'extend': None, 'eval': run_dir, 'name': None, 'epochs': epochs, 'epoch': epoch, 'force': force}:
             # Evaluate a training run given the directory of the run
@@ -202,6 +215,13 @@ def load_training_set(config_json):
 
     return loader
 
+def extend_state(directory, target_epochs):
+    with open(directory / "state.json", "r") as f:
+        state_json = json.load(f)
+
+        state_json["training status"] = "in-progress"
+        state_json["target_epochs"] = target_epochs
+
 
 def train_model(directory):
 
@@ -210,11 +230,6 @@ def train_model(directory):
 
     with open(directory / "config.json", "r") as f:
         config_json = json.load(f)
-
-    if state_json["evaluated"]:
-        curr_epoch = state_json["evaluated"][-1]
-    else:
-        curr_epoch = 0
 
     model = Net(
         num_input = config_json["num_input"],
@@ -225,73 +240,42 @@ def train_model(directory):
         seed = config_json["seed"]
     )
 
-    curr_epoch_folder = Path(f"{directory}/{curr_epoch}_epoch")
+    if not state_json["last_epoch"]:
+        curr_epoch = state_json["last_epoch"]
+        model = torch.load(f"{directory}/{curr_epoch}_epoch", model, weights_only=True)
+    else:
+        curr_epoch = 0
 
-    curr_epoch_folder.mkdir()
-
-    torch.save(model.state_dict(), f"{curr_epoch_folder}/model.pt")
-
-    remaining_train_length = state_json["target_epochs"] - curr_epoch
-    checkpoint = 10
+    target_epochs = state_json["target_epochs"]
+    eval_every = config_json["eval_every"]
 
     loader = load_training_set(config_json)
 
-    spikes, images, label = next(iter(loader))
+    for epoch in range(curr_epoch, target_epochs):
+        for spikes, images, label in loader:
 
-    for spikes, images, label in loader:
+            with torch.no_grad():
+                spk_rec, mem_rec = model.forward(spikes.squeeze())
 
-        # Is is true that we need to do spikes.squeeze()?
+                weight_update = update_weights(model.fc1.weight, spikes.squeeze(), spk_rec, 1, True, config_json["stdp_parameters"])
 
-        with torch.no_grad():
-            spk_rec, mem_rec = model.forward(spikes.squeeze())
+                model.fc1.weight += weight_update
+                model.fc1.weight.clamp_(0, 1)
 
-            weight_update = update_weights(model.fc1.weight, spikes.squeeze(), spk_rec, 1, True, config_json["stdp_parameters"])
+        if epoch % eval_every == 0:
 
-            model.fc1.weight += weight_update
-            model.fc1.weight.clamp_(0, 1)
+            curr_epoch_folder = Path(f"{directory}/{curr_epoch}_epoch")
+            curr_epoch_folder.mkdir()
+            torch.save(model.state_dict(), f"{curr_epoch_folder}/model.pt")
 
+            eval_model()
 
-# def create_run_environment(config_path, run_name=None):
-#
-#     with open(config_path, "r") as f:
-#         data = json.load(f)
-#
-#     required_keys = {field.name for field in dataclasses.fields(Config)}
-#
-#     missing_keys = required_keys - data.keys()
-#     extra_keys = data.keys() - required_keys
-#
-#     config_json = Config(**data)
-#
-#     if missing_keys or extra_keys:
-#         raise ValueError(
-#             f"Bad config. \n Missing: {sorted(missing_keys) or ''} \n Unexpected: {sorted(extra_keys) or ''}.")
-#
-#     # Create new directory to store training run
-#     directory = Path(f"{str(datetime.now()) if not run_name else run_name}_training-run")
-#
-#     if not directory.is_dir():
-#         directory.mkdir()
-#     else:
-#         raise FileExistsError(f"Please use resume or extend: {directory} already exists.")
-#
-#     state_json = {
-#              "time_creation": str(datetime.now()),
-#              "last_epoch": 0,
-#              "target_epochs": config_json.num_epochs,
-#              "status": "training",
-#              "evaluated": []}
-#
-#     # So make the class JSON serializable which should just fall out of using a Python dataclasses class
-#     #
-#
-#     with open(directory / "config.json", "w") as f:
-#         json.dump(config_json, f)
-#
-#     with open(directory / "state.json", "w") as f:
-#         json.dump(state_json, f)
-#
-#     return config_json
+    with open(directory / "state.json", "w") as f:
+        state_json = json.load(f)
+        state_json["training status"] = "completed"
+
+def eval_model(directory, epoch):
+    return None
 
 
 if __name__ == '__main__':
