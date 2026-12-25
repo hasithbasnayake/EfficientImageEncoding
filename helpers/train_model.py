@@ -3,7 +3,7 @@ from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
 import json
-from load_training_set import load_training_set
+from load_data import load_training_set
 from eval_model import eval_model
 
 
