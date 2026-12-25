@@ -1,7 +1,7 @@
 import torch
 import random
 
-def update_weights(model_weights, input_spikes, spk_rec, wta_num, strict, params):
+def update_weights(model_weights, input_spikes, spk_rec, wta_num, strict, params, num_steps):
 
     A_plus, A_minus, tau, mu_plus, mu_minus = params
 
@@ -11,7 +11,7 @@ def update_weights(model_weights, input_spikes, spk_rec, wta_num, strict, params
 
     output_spk = wta(spk_rec, wta_num, strict)
 
-    t = torch.arange(255)
+    t = torch.arange(num_steps)
     dt = (t[:, None] - t[None, :]).float()
 
     w_plus = torch.where(dt > 0, A_plus * torch.exp(-dt / tau), 0.0)

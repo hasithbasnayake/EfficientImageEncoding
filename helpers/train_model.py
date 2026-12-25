@@ -35,7 +35,7 @@ def train_model(directory):
             with torch.no_grad():
                 spk_rec, mem_rec = model.forward(spikes.squeeze())
 
-                weight_update = update_weights(model.fc1.weight, spikes.squeeze(), spk_rec, 1, True, config_json["stdp_parameters"])
+                weight_update = update_weights(model.fc1.weight, spikes.squeeze(), spk_rec, 1, True, config.stdp_parameters, config.num_steps)
 
                 model.fc1.weight += weight_update
                 model.fc1.weight.clamp_(0, 1)
