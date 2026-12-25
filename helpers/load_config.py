@@ -3,6 +3,7 @@ from dataclasses import fields
 from setup.config import Config
 
 def load_config(config_path):
+
     with open(config_path, "r") as f:
         data = json.load(f)
 

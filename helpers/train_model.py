@@ -3,40 +3,34 @@ from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
 import json
-from load_data import load_data
-from eval_model import eval_model
+from helpers.load_data import load_data
+from helpers.eval_model import eval_model
+from helpers.load_config import load_config
+from helpers.load_state import load_state
 
 
-def train_model(directory, train_data, test_data):
+def train_model(directory):
 
-    with open(directory / "state.json", "r") as f:
-        state_json = json.load(f)
-
-    with open(directory / "config.json", "r") as f:
-        config_json = json.load(f)
+    config = load_config(f"{directory}/config.json")
+    state = load_state(f"{directory}/state.json")
 
     model = Net(
-        num_input = config_json["num_input"],
-        num_output = config_json["num_output"],
-        beta = config_json["beta"],
-        threshold = config_json["threshold"],
-        reset_mechanism = config_json["reset_mechanism"],
-        seed = config_json["seed"]
+        num_input = config.num_input,
+        num_output = config.num_output,
+        beta = config.beta,
+        threshold = config.threshold,
+        reset_mechanism = config.reset_mechanism,
+        seed = config.seed
     )
 
-    if not state_json["last_epoch"]:
-        curr_epoch = state_json["last_epoch"]
-        model = torch.load(f"{directory}/{curr_epoch}_epoch", model, weights_only=True)
-    else:
-        curr_epoch = 0
+    train_loader = load_data(config, train=True)
+    test_loader = load_data(config, train=False)
 
-    target_epochs = state_json["target_epochs"]
-    eval_every = config_json["eval_every"]
+    for curr_epoch in range(state.last_epoch, state.target_epoch):
 
-    loader = load_data(config_json)
+        torch.manual_seed(config.seed)
 
-    for epoch in range(curr_epoch, target_epochs):
-        for spikes, images, label in loader:
+        for spikes, images, label in train_loader:
 
             with torch.no_grad():
                 spk_rec, mem_rec = model.forward(spikes.squeeze())
@@ -46,7 +40,7 @@ def train_model(directory, train_data, test_data):
                 model.fc1.weight += weight_update
                 model.fc1.weight.clamp_(0, 1)
 
-        if epoch % eval_every == 0:
+        if curr_epoch % config.eval_every == 0:
 
             curr_epoch_folder = Path(f"{directory}/{curr_epoch}_epoch")
             curr_epoch_folder.mkdir()

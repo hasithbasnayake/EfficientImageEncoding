@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import datetime
-from save_file import save_file
+from helpers.save_file import save_file
+from setup.state import State
 
 def create_dir(config, run_name=None):
 
@@ -12,13 +13,11 @@ def create_dir(config, run_name=None):
     else:
         raise FileExistsError(f"Please use resume or extend: {directory} already exists.")
 
-    state = {
-        "time_creation": curr_time,
-        "last_epoch": 0,
-        "target_epoch": config.num_epochs
-    }
+    state = State(time_creation=curr_time,
+                  last_epoch=0,
+                  target_epoch=config.num_epochs)
 
-    save_file(f"{directory}/state.json", state)
+    save_file(f"{directory}/state.json", state.__dict__)
     save_file(f"{directory}/config.json", config.__dict__)
 
     return directory

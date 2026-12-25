@@ -1,6 +1,6 @@
 import torchvision
 import torchvision.transforms as transforms
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 
 from preprocessing.latency import latency
 from preprocessing.spike_dataset import SpikeDataset
@@ -9,36 +9,28 @@ from preprocessing.difference_of_guassians import lgn_preprocessing
 
 def load_data(config, train=True):
 
-    # What's in config that affects load_data?
-    # LGN_preprocessing
-    # preprocessing threshold
-    # train_size
-    # test_size
-    # seed?
-    # kernel
-    # num_steps
-    # WTA
-    # WTA parameters
+    dataset = torchvision.datasets.FashionMNIST(root="assets/data/", train=train, transform=transforms.ToTensor(), download=True)
 
-    training_set = torchvision.datasets.FashionMNIST(root="assets/data/", train=train, transform=transforms.ToTensor(), download=True)
+    dataset_size = config.train_size if train else config.test_size
 
-    training_images = training_set.data.unsqueeze(1)
-    training_images = training_images.float() / 255
+    dataset_imgs = dataset.data[:dataset_size].unsqueeze(1)
+    dataset_imgs = dataset_imgs.float() / 255
 
-    training_labels = training_set.targets
+    dataset_labels = dataset.targets[:dataset_size]
 
-    shape = config.kernel
-    ctr = (1/3) * shape[0]
-    sur = (2/3) * shape[0]
-    threshold = config.preprocessing_threshold
+    if config.LGN_preprocessing:
 
-    training_images = lgn_preprocessing(training_images, shape, ctr, sur, threshold=threshold)
-    latency_images = latency(training_images)
+        shape = config.kernel
+        ctr = (1/3) * shape.x
+        sur = (2/3) * shape.x
 
-    latency_images = latency_images.flatten(start_dim=1)
+        dataset_imgs = lgn_preprocessing(dataset_imgs, shape, ctr, sur, threshold=config.preprocessing_threshold)
 
-    spike_set = SpikeDataset(latency_images=latency_images, images=training_images, labels=training_labels, num_steps=255)
+    latency_imgs = latency(dataset_imgs, config.num_steps)
+    latency_imgs = latency_imgs.flatten(start_dim=1)
 
-    loader = DataLoader(spike_set, batch_size=1, shuffle=True)
+    spike_set = SpikeDataset(latency_images=latency_imgs, images=dataset_imgs, labels=dataset_labels, num_steps=config.num_steps)
+
+    loader = DataLoader(spike_set, batch_size=1, shuffle=train)
 
     return loader
