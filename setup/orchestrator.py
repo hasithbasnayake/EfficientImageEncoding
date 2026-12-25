@@ -8,8 +8,9 @@ def orchestrator(args):
         case {'start': config_path, 'resume': None, 'extend': None, 'eval': None, 'name': run_name, 'epochs': None, 'epoch': None}:
             config = load_config(config_path)
             create_dir(config, run_name)
-            data = load_data(config)
-            train_model(config, data)
+            train_data = load_data(config, train=True)
+            test_data = load_data(config, train=False)
+            train_model(config, train_data, test_data)
 
         case {'start': None, 'resume': run_dir, 'extend': None, 'eval': None, 'name': None, 'epochs': None, 'epoch': None}:
             # Resume a training run given the directory of the run
