@@ -3,11 +3,11 @@ from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
 import json
-from load_data import load_training_set
+from load_data import load_data
 from eval_model import eval_model
 
 
-def train_model(directory):
+def train_model(directory, train_data, test_data):
 
     with open(directory / "state.json", "r") as f:
         state_json = json.load(f)
@@ -33,7 +33,7 @@ def train_model(directory):
     target_epochs = state_json["target_epochs"]
     eval_every = config_json["eval_every"]
 
-    loader = load_training_set(config_json)
+    loader = load_data(config_json)
 
     for epoch in range(curr_epoch, target_epochs):
         for spikes, images, label in loader:
