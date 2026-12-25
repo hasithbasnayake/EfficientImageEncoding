@@ -28,5 +28,4 @@ def parse_input():
     if args.resume is None and args.target_epoch is not None:
         parser.error("--target_epoch only applies to --resume")
 
-
     return args
