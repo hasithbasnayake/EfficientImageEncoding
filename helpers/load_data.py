@@ -7,19 +7,30 @@ from preprocessing.spike_dataset import SpikeDataset
 from preprocessing.difference_of_guassians import lgn_preprocessing
 
 
-def load_data(config_json):
+def load_data(config, train=True):
 
-    training_set = torchvision.datasets.FashionMNIST(root="assets/data/", train=True, transform=transforms.ToTensor(), download=True)
+    # What's in config that affects load_data?
+    # LGN_preprocessing
+    # preprocessing threshold
+    # train_size
+    # test_size
+    # seed?
+    # kernel
+    # num_steps
+    # WTA
+    # WTA parameters
+
+    training_set = torchvision.datasets.FashionMNIST(root="assets/data/", train=train, transform=transforms.ToTensor(), download=True)
 
     training_images = training_set.data.unsqueeze(1)
     training_images = training_images.float() / 255
 
     training_labels = training_set.targets
 
-    shape = config_json["kernel"]
+    shape = config.kernel
     ctr = (1/3) * shape[0]
     sur = (2/3) * shape[0]
-    threshold = config_json["preprocessing_threshold"]
+    threshold = config.preprocessing_threshold
 
     training_images = lgn_preprocessing(training_images, shape, ctr, sur, threshold=threshold)
     latency_images = latency(training_images)
