@@ -1,15 +1,12 @@
 import json
-import dataclasses
+from dataclasses import fields
 from setup.config import Config
 
-def validate_config(config_path):
-
-    # Can change to a try / catch block to turn this into a more generic function to validate or load a config
-
+def load_config(config_path):
     with open(config_path, "r") as f:
         data = json.load(f)
 
-    required_keys = {field.name for field in dataclasses.fields(Config)}
+    required_keys = {field.name for field in fields(Config)}
 
     missing_keys = required_keys - data.keys()
     extra_keys = data.keys() - required_keys
@@ -18,6 +15,4 @@ def validate_config(config_path):
         raise ValueError(
             f"Bad config. \n Missing: {sorted(missing_keys) or ''} \n Unexpected: {sorted(extra_keys) or ''}.")
 
-    config_json = Config(**data)
-
-    return config_json
+    return Config(**data)

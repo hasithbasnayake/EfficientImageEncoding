@@ -1,28 +1,24 @@
-import json
 from pathlib import Path
 from datetime import datetime
+from save_file import save_file
 
+def create_dir(config, run_name=None):
 
-def create_training_directory(config_json, run_name=None):
-
-    directory = Path(f"{str(datetime.now()) if not run_name else run_name}_training_run")
+    curr_time = str(datetime.now())
+    directory = Path(f"{curr_time if not run_name else run_name}_training_run")
 
     if not directory.is_dir():
         directory.mkdir()
     else:
         raise FileExistsError(f"Please use resume or extend: {directory} already exists.")
 
-    state_json = {
-        "time_creation": str(datetime.now()),
+    state = {
+        "time_creation": curr_time,
         "last_epoch": 0,
-        "target_epochs": config_json.num_epochs,
-        "training status": "in-progress",
-        "evaluated": []}
+        "target_epoch": config.num_epochs
+    }
 
-    with open(directory / "state.json", "w") as f:
-        json.dump(state_json, f)
-
-    with open(directory / "config.json", "w") as f:
-        json.dump(config_json.__dict__, f)
+    save_file(f"{directory}/state.json", state)
+    save_file(f"{directory}/config.json", config.__dict__)
 
     return directory

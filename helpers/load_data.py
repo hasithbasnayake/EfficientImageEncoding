@@ -7,7 +7,7 @@ from preprocessing.spike_dataset import SpikeDataset
 from preprocessing.difference_of_guassians import lgn_preprocessing
 
 
-def load_training_set(config_json):
+def load_data(config_json):
 
     training_set = torchvision.datasets.FashionMNIST(root="assets/data/", train=True, transform=transforms.ToTensor(), download=True)
 
