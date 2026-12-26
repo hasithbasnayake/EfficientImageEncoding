@@ -21,7 +21,7 @@ if __name__ == '__main__':
     # Seed WTA tie-breaking
     # Fix test_loader
 
-    # Add nicely formatted prints during training
+    # Add nicely formatted prints during training (DONE)
 
 
 

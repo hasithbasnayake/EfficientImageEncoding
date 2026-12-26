@@ -3,11 +3,10 @@ from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
 from helpers.load_data import load_data
-from helpers.eval_model import eval_model
 from helpers.load_config import load_config
 from helpers.load_state import load_state
 from helpers.save_file import save_file
-
+from tqdm import tqdm
 
 def train_model(directory):
 
@@ -24,7 +23,7 @@ def train_model(directory):
     )
 
     if state.last_epoch:
-        model.load_state_dict(torch.load(f"{directory}/_{state.last_epoch}/model.pt", weights_only=True))
+        model.load_state_dict(torch.load(f"{directory}/{state.last_epoch}_epoch/model.pt", weights_only=True))
 
     train_loader = load_data(config, train=True)
     test_loader = load_data(config, train=False)
@@ -33,7 +32,9 @@ def train_model(directory):
 
         torch.manual_seed(config.seed + epoch)
 
-        for spikes, images, label in train_loader:
+        progress = tqdm(train_loader, desc=f"Epoch {epoch + 1}/{state.target_epoch}", unit="img")
+
+        for spikes, images, label in progress:
 
             with torch.no_grad():
                 spk_rec, mem_rec = model.forward(spikes.squeeze())
@@ -42,6 +43,8 @@ def train_model(directory):
 
                 model.fc1.weight += weight_update
                 model.fc1.weight.clamp_(0, 1)
+
+            progress.set_postfix(strengthened=(weight_update > 0).sum().item(), refresh=False)
 
         if (epoch + 1) % config.eval_every == 0 or (epoch + 1) == state.target_epoch:
 
