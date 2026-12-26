@@ -2,11 +2,11 @@ import torch
 from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
-import json
 from helpers.load_data import load_data
 from helpers.eval_model import eval_model
 from helpers.load_config import load_config
 from helpers.load_state import load_state
+from helpers.save_file import save_file
 
 
 def train_model(directory):
@@ -23,12 +23,15 @@ def train_model(directory):
         seed = config.seed
     )
 
+    if state.last_epoch:
+        model.load_state_dict(torch.load(f"{directory}/_{state.last_epoch}/model.pt", weights_only=True))
+
     train_loader = load_data(config, train=True)
     test_loader = load_data(config, train=False)
 
-    for curr_epoch in range(state.last_epoch, state.target_epoch):
+    for epoch in range(state.last_epoch, state.target_epoch):
 
-        torch.manual_seed(config.seed)
+        torch.manual_seed(config.seed + epoch)
 
         for spikes, images, label in train_loader:
 
@@ -40,15 +43,15 @@ def train_model(directory):
                 model.fc1.weight += weight_update
                 model.fc1.weight.clamp_(0, 1)
 
-        if curr_epoch % config.eval_every == 0:
+        if (epoch + 1) % config.eval_every == 0 or (epoch + 1) == state.target_epoch:
 
-            curr_epoch_folder = Path(f"{directory}/{curr_epoch}_epoch")
+            curr_epoch_folder = Path(f"{directory}/{epoch + 1}_epoch")
             curr_epoch_folder.mkdir()
             torch.save(model.state_dict(), f"{curr_epoch_folder}/model.pt")
 
-            eval_model()
+            state.last_epoch = epoch + 1
+            save_file(f"{directory}/state.json", state.__dict__)
 
-    with open(directory / "state.json", "w") as f:
-        state_json = json.load(f)
-        state_json["training status"] = "completed"
+            # eval_model()
 
+    return None
