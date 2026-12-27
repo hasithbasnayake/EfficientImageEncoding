@@ -42,6 +42,7 @@ def train_model(directory):
                 weight_update = update_weights(model_weights=model.fc1.weight,
                                                input_spikes=spikes.squeeze(),
                                                spk_rec=spk_rec,
+                                               config=config,
                                                wta_params=config.wta_parameters,
                                                stdp_params=config.stdp_parameters,
                                                num_steps=config.num_steps)

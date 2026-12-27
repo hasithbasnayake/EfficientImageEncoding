@@ -13,18 +13,6 @@ if __name__ == '__main__':
     # Implement eval model
 
 
-    # Orchestrator (DONE)
-    # Implement updating state (DONE)
-    # Add model checkpoint, save model state (DONE)
-    # Load latest model for resume (DONE)
-    # Use WTA settings
-    # Seed WTA tie-breaking
-    # Fix test_loader
-
-    # Add nicely formatted prints during training (DONE)
-
-
-
 
 
 

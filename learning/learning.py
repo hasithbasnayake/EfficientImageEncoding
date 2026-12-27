@@ -1,22 +1,19 @@
 import torch
 
-def update_weights(model_weights, input_spikes, spk_rec, wta_params, stdp_params, num_steps):
+def update_weights(model_weights, input_spikes, spk_rec, config):
 
-    A_plus, A_minus, tau, mu_plus, mu_minus = stdp_params
-    perform_wta, strict, num_wta = wta_params
+    output_spk = wta(spk_rec, config.wta_parameters.perform_wta, config.wta_parameters.strict, config.wta_parameters.num_wta)
 
-    output_spk = wta(spk_rec, perform_wta, strict, num_wta)
-
-    t = torch.arange(num_steps)
+    t = torch.arange(config.num_steps)
     dt = (t[:, None] - t[None, :]).float()
 
-    w_plus = torch.where(dt > 0, A_plus * torch.exp(-dt / tau), 0.0)
-    w_minus = torch.where(dt <= 0, -A_minus * torch.exp(-dt.abs() / tau), 0.0)
+    w_plus = torch.where(dt > 0, config.stdp_parameters.A_plus * torch.exp(-dt / config.stdp_parameters.tau), 0.0)
+    w_minus = torch.where(dt <= 0, -config.stdp_parameters.A_minus * torch.exp(-dt.abs() / config.stdp_parameters.tau), 0.0)
 
     ltp = output_spk.T @ w_plus @ input_spikes
     ltd = output_spk.T @ w_minus @ input_spikes
 
-    weight_update = ltp * (1 - model_weights) ** mu_plus + ltd * model_weights ** mu_minus
+    weight_update = ltp * (1 - model_weights) ** config.stdp_parameters.mu_plus + ltd * model_weights ** config.stdp_parameters.mu_minus
 
     return weight_update
 
