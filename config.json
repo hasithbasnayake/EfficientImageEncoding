@@ -10,7 +10,7 @@
   "num_epochs": 100,
   "eval_every": 10,
   "LGN_preprocessing": true,
-  "preprocessing_threshold": 1e-6,
+  "preprocessing_threshold": 0.00392,
   "kernel": [6,6],
   "num_steps": 255,
   "wta_parameters": [true, true, 1],
