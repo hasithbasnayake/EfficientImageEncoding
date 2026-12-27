@@ -18,7 +18,6 @@ class Config:
     preprocessing_threshold: float
     kernel: Kernel
     num_steps: int
-    WTA: bool
     wta_parameters: WTAParameters
     stdp_parameters: STDPParameters
 
@@ -34,5 +33,7 @@ class STDPParameters(NamedTuple):
     mu_minus: float
 
 class WTAParameters(NamedTuple):
-    num: int
-    performWTA: bool
+    perform_wta: bool
+    strict: bool
+    num_wta: int
+
