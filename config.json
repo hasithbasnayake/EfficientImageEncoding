@@ -13,8 +13,7 @@
   "preprocessing_threshold": 1e-6,
   "kernel": [6,6],
   "num_steps": 255,
-  "WTA": false,
-  "wta_parameters": [1, false],
+  "wta_parameters": [true, true, 1],
   "stdp_parameters": [5e-3, 3.75e-3, 200, 0.65, 0.05]
 }
 
