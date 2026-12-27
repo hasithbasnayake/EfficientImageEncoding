@@ -1,15 +1,11 @@
 import torch
-import random
 
-def update_weights(model_weights, input_spikes, spk_rec, wta_num, strict, params, num_steps):
+def update_weights(model_weights, input_spikes, spk_rec, wta_params, stdp_params, num_steps):
 
-    A_plus, A_minus, tau, mu_plus, mu_minus = params
+    A_plus, A_minus, tau, mu_plus, mu_minus = stdp_params
+    perform_wta, strict, num_wta = wta_params
 
-    # This isn't needed, we can remove
-    if strict:
-        input_spikes = input_spikes * (input_spikes.cumsum(0) == 1)
-
-    output_spk = wta(spk_rec, wta_num, strict)
+    output_spk = wta(spk_rec, perform_wta, strict, num_wta)
 
     t = torch.arange(num_steps)
     dt = (t[:, None] - t[None, :]).float()
@@ -25,10 +21,12 @@ def update_weights(model_weights, input_spikes, spk_rec, wta_num, strict, params
     return weight_update
 
 
-def wta(spk_rec, wta_num, strict=True):
+def wta(spk_rec, perform_wta, strict, wta_num):
 
     if spk_rec.any(dim=1).nonzero().numel() == 0:
         return torch.zeros_like(spk_rec)
+    elif not perform_wta:
+        return spk_rec
 
     first_spk_timestep = torch.argmax(spk_rec.any(dim=1).int())
     col_first_spk_timestep = spk_rec[first_spk_timestep, :]
@@ -36,7 +34,8 @@ def wta(spk_rec, wta_num, strict=True):
 
     wta_num = min(wta_num, len(idxs_of_first_spk_neurons))
 
-    rnd_selection = random.sample(list(idxs_of_first_spk_neurons), wta_num)
+    rnd_order = torch.randperm(len(idxs_of_first_spk_neurons))
+    rnd_selection = idxs_of_first_spk_neurons[rnd_order[:wta_num]]
 
     output = torch.zeros_like(spk_rec)
     output[:, rnd_selection] = spk_rec[:, rnd_selection]
