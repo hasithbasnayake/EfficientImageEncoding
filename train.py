@@ -8,8 +8,6 @@ if __name__ == '__main__':
 
     # What's left to finish training?
 
-    # Fix latency
-    # Check that the preprocessing values are right
     # Implement eval model
 
 

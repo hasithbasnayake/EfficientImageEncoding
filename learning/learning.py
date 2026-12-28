@@ -8,7 +8,7 @@ def update_weights(model_weights, input_spikes, spk_rec, config):
     dt = (t[:, None] - t[None, :]).float()
 
     w_plus = torch.where(dt > 0, config.stdp_parameters.A_plus * torch.exp(-dt / config.stdp_parameters.tau), 0.0)
-    w_minus = torch.where(dt <= 0, -config.stdp_parameters.A_minus * torch.exp(-dt.abs() / config.stdp_parameters.tau), 0.0)
+    w_minus = torch.where(dt < 0, -config.stdp_parameters.A_minus * torch.exp(-dt.abs() / config.stdp_parameters.tau), 0.0)
 
     ltp = output_spk.T @ w_plus @ input_spikes
     ltd = output_spk.T @ w_minus @ input_spikes

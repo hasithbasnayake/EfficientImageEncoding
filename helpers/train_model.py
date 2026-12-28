@@ -6,6 +6,8 @@ from helpers.load_data import load_data
 from helpers.load_config import load_config
 from helpers.load_state import load_state
 from helpers.save_file import save_file
+from helpers.plot_model import plot_model
+from helpers.eval_model import eval_model
 from tqdm import tqdm
 
 def train_model(directory):
@@ -25,8 +27,13 @@ def train_model(directory):
     if state.last_epoch:
         model.load_state_dict(torch.load(f"{directory}/{state.last_epoch}_epoch/model.pt", weights_only=True))
 
-    train_loader = load_data(config, train=True)
-    test_loader = load_data(config, train=False)
+    train_loader = load_data(config, batch_size=1, train=True)
+    decoder_loader = load_data(config, batch_size=100, train=True)
+    test_loader = load_data(config, batch_size=100, train=False)
+
+    sample_spikes, _, _ = train_loader.dataset[0]
+
+    eval_model(model, decoder_loader, test_loader, config.num_steps, Path(f"{directory}/{0}_epoch"))
 
     for epoch in range(state.last_epoch, state.target_epoch):
 
@@ -49,6 +56,11 @@ def train_model(directory):
 
             progress.set_postfix(strengthened=(weight_update > 0).sum().item(), refresh=False)
 
+        with torch.no_grad():
+            spk_rec, mem_rec = model.forward(sample_spikes)
+
+        plot_model(model.fc1.weight, spk_rec, mem_rec, f"{directory}/plots", epoch + 1)
+
         if (epoch + 1) % config.eval_every == 0 or (epoch + 1) == state.target_epoch:
 
             curr_epoch_folder = Path(f"{directory}/{epoch + 1}_epoch")
@@ -58,6 +70,6 @@ def train_model(directory):
             state.last_epoch = epoch + 1
             save_file(f"{directory}/state.json", state.__dict__)
 
-            # eval_model()
+            eval_model(model, decoder_loader, test_loader, config.num_steps, curr_epoch_folder)
 
     return None
