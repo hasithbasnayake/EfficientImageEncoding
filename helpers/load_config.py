@@ -1,6 +1,6 @@
 import json
 from dataclasses import fields
-from setup.config import Config
+from model.config import Config
 
 def load_config(config_path):
 

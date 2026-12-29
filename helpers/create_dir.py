@@ -1,7 +1,7 @@
 from pathlib import Path
 from datetime import datetime
 from helpers.save_file import save_file
-from setup.state import State
+from model.state import State
 
 def create_dir(config, run_name=None):
 

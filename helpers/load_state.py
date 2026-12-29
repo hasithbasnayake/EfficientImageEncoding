@@ -1,6 +1,6 @@
 import json
 from dataclasses import fields
-from setup.state import State
+from model.state import State
 
 def load_state(state_path):
 

@@ -7,7 +7,7 @@ def parse_input():
 
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("-s", "--start", type=Path, metavar="CONFIG",
-                      help="Path to config.json to start a new run")
+                      help="Path to config_research_example.json to start a new run")
     mode.add_argument("-r", "--resume", type=Path, metavar="RUN_DIR",
                       help="Path to model_directory to continue a run")
     mode.add_argument("-ev", "--eval", type=Path, metavar="RUN_DIR",

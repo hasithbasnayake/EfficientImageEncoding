@@ -9,11 +9,10 @@ from preprocessing.difference_of_guassians import lgn_preprocessing
 from model.model import Net
 from learning.learning import update_weights
 
-from decoder.decoder import train_decoder
+from old_code.decoder.decoder import train_decoder
 
 from torch.utils.data import Subset
 
-import matplotlib.pyplot as plt
 import torch
 
 if __name__ == '__main__':
