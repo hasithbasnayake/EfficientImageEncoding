@@ -6,7 +6,7 @@ from setup.state import State
 def create_dir(config, run_name=None):
 
     curr_time = str(datetime.now())
-    directory = Path(f"{curr_time if not run_name else run_name}_training_run")
+    directory = Path(f"training_run_{curr_time if not run_name else run_name}")
 
     if not directory.is_dir():
         directory.mkdir()
