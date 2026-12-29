@@ -1,15 +1,5 @@
 import torch
 from sklearn.linear_model import LinearRegression
-from torch.utils.data import DataLoader
-
-# In the original code, the train loader is used and is initialized with train_set, batch_size=1, shuffle=True
-# train_set is a subset of train_dataset which is the DoG transformed original dataset. These are float tensors
-# Note that uniquely in the existing code, train_set contains 3 channels, the first two being the channels for
-# actual 2-channel LGN images, and the 3rd being a hack that contains the original image
-
-# When you create spike_set using the SpikeDataset class, note that the image in (spikes, image label) is actually an
-# tensor of uint8 not a float, so we need to convert to a float and divide to 255.
-# We should probably pull the float conversion out of lgn_preprocessing into the normal pipeline
 
 def train_decoder(model, num_steps, decoder_loader):
 
