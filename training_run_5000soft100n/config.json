@@ -1,0 +1,31 @@
+{
+  "num_input": 1568,
+  "num_output": 100,
+  "beta": 0.9,
+  "threshold": 20,
+  "reset_mechanism": "zero",
+  "seed": 0,
+  "train_size": 5000,
+  "test_size": 5000,
+  "num_epochs": 100,
+  "eval_every": 5,
+  "LGN_preprocessing": true,
+  "preprocessing_threshold": 0.00392,
+  "kernel": [
+    6,
+    6
+  ],
+  "num_steps": 255,
+  "wta_parameters": [
+    true,
+    false,
+    1
+  ],
+  "stdp_parameters": [
+    0.005,
+    0.00375,
+    200.0,
+    0.65,
+    0.05
+  ]
+}
