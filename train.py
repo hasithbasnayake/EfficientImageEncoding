@@ -1,5 +1,5 @@
-from setup.parse_input import parse_input
-from setup.orchestrator import orchestrator
+from cli.parse_input import parse_input
+from cli.orchestrator import orchestrator
 
 if __name__ == '__main__':
     args = parse_input()

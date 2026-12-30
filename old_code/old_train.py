@@ -4,7 +4,7 @@ from torch.utils.data import DataLoader
 
 from preprocessing.latency import latency
 from preprocessing.spike_dataset import SpikeDataset
-from preprocessing.difference_of_guassians import lgn_preprocessing
+from preprocessing.difference_of_gaussians import lgn_preprocessing
 
 from model.model import Net
 from learning.learning import update_weights

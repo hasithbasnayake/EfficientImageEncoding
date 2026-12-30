@@ -2,12 +2,12 @@ import torch
 from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
-from helpers.load_data import load_data
+from preprocessing.load_data import load_data
 from helpers.load_config import load_config
 from helpers.load_state import load_state
-from helpers.save_file import save_file
-from helpers.plot_model import plot_model
-from helpers.eval_model import eval_model
+from run.save_file import save_file
+from training.plot_model import plot_model
+from training.eval_model import eval_model
 from tqdm import tqdm
 
 def train_model(directory):

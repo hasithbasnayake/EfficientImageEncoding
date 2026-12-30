@@ -5,7 +5,7 @@ import torch
 from sklearn.linear_model import LinearRegression
 from skimage.metrics import structural_similarity
 
-from helpers.save_file import save_file
+from run.save_file import save_file
 
 
 def eval_model(model, decoder_loader, test_loader, num_steps, save_dir):

@@ -1,6 +1,13 @@
 import json
+from pydantic.dataclasses import dataclass
+from pydantic import ConfigDict
 from dataclasses import fields
-from model.state import State
+
+@dataclass(config=ConfigDict(strict=True))
+class State:
+    time_creation: str
+    last_epoch: int
+    target_epoch: int
 
 def load_state(state_path):
 
@@ -17,3 +24,4 @@ def load_state(state_path):
             f"Bad config. \n Missing: {sorted(missing_keys) or ''} \n Unexpected: {sorted(extra_keys) or ''}.")
 
     return State(**data)
+
