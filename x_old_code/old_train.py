@@ -9,7 +9,7 @@ from preprocessing.difference_of_gaussians import lgn_preprocessing
 from model.model import Net
 from learning.learning import update_weights
 
-from old_code.decoder.decoder import train_decoder
+from x_old_code.decoder.decoder import train_decoder
 
 from torch.utils.data import Subset
 
