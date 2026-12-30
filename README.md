@@ -13,7 +13,7 @@ given winner-take-all (WTA) inhibition and LGN preprocessing. The results also s
 partly on the complexity of the training dataset, in addition to competitive inhibition.
 
 _I wrote the research code with minimal help from AI tools, mostly used for plotting functions and debugging.
-It uses libraries including SNNTorch and PyTorch._
+It uses the machine learning libraries SNNTorch and PyTorch._
 
 ### Training 
 
