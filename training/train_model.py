@@ -3,8 +3,8 @@ from pathlib import Path
 from learning.learning import update_weights
 from model.model import Net
 from preprocessing.load_data import load_data
-from helpers.load_config import load_config
-from helpers.load_state import load_state
+from run.config import load_config
+from run.state import load_state
 from run.save_file import save_file
 from training.plot_model import plot_model
 from training.eval_model import eval_model
