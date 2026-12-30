@@ -4,6 +4,22 @@ from pydantic import ConfigDict
 from typing import NamedTuple
 from dataclasses import fields
 
+class Kernel(NamedTuple):
+    x: int
+    y: int
+
+class STDPParameters(NamedTuple):
+    A_plus: float
+    A_minus: float
+    tau: float
+    mu_plus: float
+    mu_minus: float
+
+class WTAParameters(NamedTuple):
+    perform_wta: bool
+    strict: bool
+    num_wta: int
+
 @dataclass(config=ConfigDict(strict=True))
 class Config:
     num_input: int
@@ -22,23 +38,6 @@ class Config:
     num_steps: int
     wta_parameters: WTAParameters
     stdp_parameters: STDPParameters
-
-class Kernel(NamedTuple):
-    x: int
-    y: int
-
-class STDPParameters(NamedTuple):
-    A_plus: float
-    A_minus: float
-    tau: float
-    mu_plus: float
-    mu_minus: float
-
-class WTAParameters(NamedTuple):
-    perform_wta: bool
-    strict: bool
-    num_wta: int
-
 
 def load_config(config_path):
 
