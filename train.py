@@ -6,12 +6,4 @@ if __name__ == '__main__':
     orchestrator(vars(args))
 
 
-    # What's left to finish training?
-
-    # Implement eval model
-
-
-
-
-
 
