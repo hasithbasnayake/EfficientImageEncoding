@@ -6,3 +6,5 @@ matplotlib==3.11.2
 pandas==3.0.6
 pydantic==2.14.1
 tqdm==4.70.2
+scikit-learn==1.9.1
+scikit-image==0.26.0
