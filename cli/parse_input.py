@@ -9,9 +9,9 @@ def parse_input():
     mode.add_argument("-s", "--start", type=Path, metavar="CONFIG",
                       help="Path to config_research_example.json to start a new run")
     mode.add_argument("-r", "--resume", type=Path, metavar="RUN_DIR",
-                      help="Path to model_directory to continue a run")
+                      help="Path to model_directory to continue a run, can extend a run '--target_epoch'")
     mode.add_argument("-ev", "--eval", type=Path, metavar="RUN_DIR",
-                      help="Path to model_directory/X_epoch to evaluate")
+                      help="Path to model_directory to evaluate, requires an epoch with '--epoch'")
 
     parser.add_argument("--name")
     parser.add_argument("--target_epoch", type=int)
