@@ -1,7 +1,7 @@
-from helpers.load_config import load_config
+from run.state import load_state
 from run.create_dir import create_dir
 from training.train_model import train_model
-from helpers.load_state import load_state
+from run.config import load_config
 from run.save_file import save_file
 
 def orchestrator(args):
@@ -20,11 +20,10 @@ def orchestrator(args):
 
         model_dir = args["resume"]
 
-        state = load_state(f"{model_dir}/state.json")
-
-        state.target_epoch = args["extend"]
-
-        save_file(f"{model_dir}/state.json", state)
+        if args["target_epoch"] is not None:
+            state = load_state(f"{model_dir}/state.json")
+            state.target_epoch = args["target_epoch"]
+            save_file(f"{model_dir}/state.json", state.__dict__)
 
         return train_model(model_dir)
 
