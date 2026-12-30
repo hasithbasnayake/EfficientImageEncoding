@@ -11,7 +11,7 @@ def parse_input():
     mode.add_argument("-r", "--resume", type=Path, metavar="RUN_DIR",
                       help="Path to model_directory to continue a run")
     mode.add_argument("-ev", "--eval", type=Path, metavar="RUN_DIR",
-                      help="Path to model_directory/model to evaluate")
+                      help="Path to model_directory/X_epoch to evaluate")
 
     parser.add_argument("--name")
     parser.add_argument("--target_epoch", type=int)
@@ -24,6 +24,9 @@ def parse_input():
 
     if args.eval is None and args.epoch is not None:
         parser.error("--epoch only applies to --eval")
+
+    if args.eval is not None and args.epoch is None:
+        parser.error("--epoch is required for --eval")
 
     if args.resume is None and args.target_epoch is not None:
         parser.error("--target_epoch only applies to --resume")

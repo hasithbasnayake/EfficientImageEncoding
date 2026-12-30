@@ -33,7 +33,10 @@ def train_model(directory):
 
     sample_spikes, _, _ = train_loader.dataset[0]
 
-    eval_model(model, decoder_loader, test_loader, config.num_steps, Path(f"{directory}/{0}_epoch"))
+    if state.last_epoch == 0:
+        model_baseline_folder = Path(f"{directory}/0_epoch")
+        model_baseline_folder.mkdir(exist_ok=True)
+        eval_model(model, decoder_loader, test_loader, config.num_steps, model_baseline_folder)
 
     for epoch in range(state.last_epoch, state.target_epoch):
 
